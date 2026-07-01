@@ -197,8 +197,6 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     child: Column(children: [
                       _buildSummaryGrid(totalIncome, totalExpense, balance, savingPct, avgDaily),
                       const SizedBox(height: 4),
-                      _buildBarSection(chart),
-                      const SizedBox(height: 4),
                       _buildLineSection(chart),
                       const SizedBox(height: 4),
                       _buildCategorySection(cats, totalExpense),
@@ -268,45 +266,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             valueColor: AppColors.expenseRed,
           )),
         ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: _SummCard(
-            label: 'Tabungan',
-            value: formatRupiah(bal),
-            valueColor: AppColors.blue,
-            sub: '${savPct.toStringAsFixed(0)}% dari pemasukan',
-          )),
-          const SizedBox(width: 10),
-          Expanded(child: _SummCard(
-            label: 'Rata-rata/hari',
-            value: formatRupiah(avg),
-            valueColor: AppColors.purple,
-            sub: 'pengeluaran harian',
-          )),
-        ]),
       ]),
     );
   }
-
-  // ── Bar Chart ──────────────────────────────────────────────────────────────
-  Widget _buildBarSection(_ChartData chart) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const _SectionTitle(title: 'Pengeluaran per Periode'),
-        const SizedBox(height: 10),
-        _StatCard(child: SizedBox(
-          height: 180,
-          child: chart.expenseValues.every((v) => v == 0)
-              ? _emptyChart('Belum ada pengeluaran')
-              : _WeeklyBarChart(
-                  labels: chart.labels,
-                  values: chart.expenseValues),
-        )),
-      ],
-    ),
-  );
 
   // ── Line Chart ─────────────────────────────────────────────────────────────
   Widget _buildLineSection(_ChartData chart) => Padding(

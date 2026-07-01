@@ -206,37 +206,6 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: p.name,
                     onTap: () => _openEditSheet(context, t)),
                   _divider(t),
-
-                  // ── BARU: Riwayat Transaksi → StatisticsScreen ───────
-                  _menuTile(t, icon: Icons.receipt_long_outlined,
-                    iconColor: _T.teal, title: 'Riwayat Transaksi',
-                    subtitle: '${appState.txCount} transaksi tercatat',
-                    onTap: () => Navigator.push(context,
-                      MaterialPageRoute(
-                          builder: (_) => const StatisticsScreen()))),
-                  _divider(t),
-
-                  // ── BARU: Laporan Anggaran → BudgetScreen ────────────
-                  _menuTile(t, icon: Icons.pie_chart_outline_rounded,
-                    iconColor: _T.pink, title: 'Laporan Anggaran',
-                    subtitle: '${budgetState.budgets.length} anggaran aktif',
-                    onTap: () => Navigator.push(context,
-                      MaterialPageRoute(
-                          builder: (_) => const BudgetScreen()))),
-                  _divider(t),
-
-                  _menuTile(t, icon: Icons.lock_outline_rounded,
-                    iconColor: _T.purple, title: 'Keamanan',
-                    subtitle: 'PIN & kata sandi',
-                    onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const _SecurityScreen()))),
-                  _divider(t),
-                  
-                  _menuTile(t, icon: Icons.credit_card_rounded,
-                    iconColor: _T.green, title: 'Metode Pembayaran',
-                    subtitle: 'Rekening & e-wallet',
-                    onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const _PaymentScreen()))),
                 ]),
 
                 const SizedBox(height: 20),
@@ -303,7 +272,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // ══ Header — ikon pensil diganti ikon Notifikasi (lonceng) ══
+  // ══ Header ══
   Widget _buildHeader(BuildContext context, UserProfile p, _T t) {
     final initials = p.name.trim().isEmpty ? 'IF'
         : p.name.trim().split(' ').map((w) => w[0]).take(2).join().toUpperCase();
@@ -312,44 +281,13 @@ class ProfileScreen extends StatelessWidget {
       decoration: const BoxDecoration(gradient: _T.headerGrad),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       child: Column(children: [
-        // ── Row judul + tombol Notifikasi (ganti dari ikon pensil) ──
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Akun saya',
-                style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 11)),
-            const Text('Profil',
-                style: TextStyle(color: Colors.white, fontSize: 22,
-                    fontWeight: FontWeight.w700)),
-          ]),
-
-          // ── DIGANTI: ikon lonceng notifikasi → buka _NotificationScreen
-          GestureDetector(
-            onTap: () => Navigator.push(context,
-                MaterialPageRoute(builder: (_) => const _NotificationScreen())),
-            child: Stack(
-              children: [
-                Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.08),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white.withOpacity(0.12), width: 0.5),
-                  ),
-                  child: const Icon(Icons.notifications_none_rounded,
-                      color: Colors.white70, size: 18),
-                ),
-                // Dot merah kecil sebagai badge "ada notif"
-                Positioned(
-                  top: 6, right: 6,
-                  child: Container(
-                    width: 7, height: 7,
-                    decoration: const BoxDecoration(
-                        color: _T.red, shape: BoxShape.circle),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        // ── Judul (ikon lonceng notifikasi dihapus) ──
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Akun saya',
+              style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 11)),
+          const Text('Profil',
+              style: TextStyle(color: Colors.white, fontSize: 22,
+                  fontWeight: FontWeight.w700)),
         ]),
 
         const SizedBox(height: 24),
