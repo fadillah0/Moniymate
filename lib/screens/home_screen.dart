@@ -1,10 +1,13 @@
-// lib/home_screen.dart
+// lib/screens/home_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_application_1/main.dart';
-import 'package:flutter_application_1/statistics_screen.dart';
-import 'package:flutter_application_1/profile_screen.dart' show buildProfileScreen, notifState;
-import 'package:flutter_application_1/budget_screen.dart';
+import 'package:flutter_application_1/app_state.dart' show appState;
+import 'package:flutter_application_1/models/app_models.dart' show AppColors, Transaction, TransactionType, TransactionCategory, kIncomeCategories, kExpenseCategories, formatRupiah, formatDate, formatMonth, showSnack;
+import 'package:flutter_application_1/screens/statistics_screen.dart';
+import 'package:flutter_application_1/screens/profile_screen.dart' show buildProfileScreen;
+import '../models/profile_model.dart' as profileModel;
+import 'package:flutter_application_1/models/budget_model.dart' show budgetState;
+import 'package:flutter_application_1/screens/budget_screen.dart' show BudgetScreen;
 
 // ════════════════════════════════════════════════════════
 // HOME SCREEN
@@ -30,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([appState, notifState]),
+      listenable: Listenable.merge([appState, profileModel.notifState]),
       builder: (context, _) => Scaffold(
         backgroundColor: AppColors.bg,
         body: SafeArea(
@@ -42,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   _buildBalanceCard(),
                   _buildActionRow(),
                   const SizedBox(height: 16),
-                  if (notifState.tips) _TipsCard(),
+                  if (profileModel.notifState.tips) _TipsCard(),
                   _buildSummarySection(),
                   const SizedBox(height: 4),
                   _buildMonthFilter(),
@@ -90,19 +93,19 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildActionRow() => Padding(
-  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-  child: Row(children: [
-    Expanded(child: _ActionBtn(label: 'Masuk',
-        icon: Icons.arrow_downward_rounded,
-        bg: AppColors.incomeBg, fg: AppColors.incomeGreen,
-        onTap: () => _openSheet(context, TransactionType.income))),
-    const SizedBox(width: 10),
-    Expanded(child: _ActionBtn(label: 'Keluar',
-        icon: Icons.arrow_upward_rounded,
-        bg: AppColors.expenseBg, fg: AppColors.expenseRed,
-        onTap: () => _openSheet(context, TransactionType.expense))),
-  ]),
-);
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+    child: Row(children: [
+      Expanded(child: _ActionBtn(label: 'Masuk',
+          icon: Icons.arrow_downward_rounded,
+          bg: AppColors.incomeBg, fg: AppColors.incomeGreen,
+          onTap: () => _openSheet(context, TransactionType.income))),
+      const SizedBox(width: 10),
+      Expanded(child: _ActionBtn(label: 'Keluar',
+          icon: Icons.arrow_upward_rounded,
+          bg: AppColors.expenseBg, fg: AppColors.expenseRed,
+          onTap: () => _openSheet(context, TransactionType.expense))),
+    ]),
+  );
 
   void _openSheet(BuildContext ctx, TransactionType type) {
     showModalBottomSheet(context: ctx, isScrollControlled: true,
@@ -111,12 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSummarySection() {
-    final pct     = appState.savingPct;
-    final top     = appState.topExpense;
-    final now     = DateTime.now();
-    final last    = DateTime(now.year, now.month - 1);
-    final lastBal = appState.balanceOfMonth(last.year, last.month);
-    final thisBal = appState.balanceOfMonth(now.year, now.month);
+    final top = appState.topExpense;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(
@@ -124,21 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Text('Ringkasan Bulan Ini',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary)),
-      ),
-      const SizedBox(height: 10),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(children: [
-          Expanded(child: _SummCard(label: 'Saldo Bulan Ini',
-              value: formatRupiah(thisBal),
-              sub: 'Bulan lalu: ${formatRupiah(lastBal)}',
-              valueColor: thisBal >= 0 ? AppColors.incomeGreen : AppColors.expenseRed)),
-          const SizedBox(width: 10),
-          Expanded(child: _SummCard(label: 'Tabungan',
-              value: '${pct.toStringAsFixed(0)}%',
-              sub: 'dari pemasukan',
-              valueColor: pct >= 0 ? AppColors.incomeGreen : AppColors.expenseRed)),
-        ]),
       ),
       const SizedBox(height: 10),
       Padding(
@@ -243,12 +226,6 @@ class _HomeScreenState extends State<HomeScreen> {
 // ════════════════════════════════════════════════════════
 const _kTips = [
   'Catat setiap pengeluaran sekecil apapun untuk kontrol keuangan lebih baik.',
-  'Idealnya tabungan minimal 20% dari pemasukan tiap bulan.',
-  'Buat anggaran per kategori untuk menghindari pengeluaran berlebihan.',
-  'Aktifkan pengingat anggaran agar tidak melebihi batas pengeluaran.',
-  'Kelola setiap transaksi, bangun setiap impian.',
-  'Pisahkan kebutuhan dan keinginan sebelum membeli sesuatu.',
-  'Evaluasi pengeluaran tiap akhir bulan untuk perbaikan ke depan.',
 ];
 
 class _TipsCard extends StatelessWidget {
@@ -340,15 +317,15 @@ class _NavBtn extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════════════════
-// HOME WIDGETS
+// HOME APP BAR (tanpa lonceng notifikasi)
 // ════════════════════════════════════════════════════════
 class _HomeAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     color: AppColors.darkNavy,
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-    child: Row(children: [
-      const Column(
+    child: const Row(children: [
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Hai, Intan 👋',
@@ -359,100 +336,8 @@ class _HomeAppBar extends StatelessWidget {
             style: TextStyle(color: Color.fromRGBO(255,255,255,0.50), fontSize: 11)),
         ],
       ),
-      const Spacer(),
-      ListenableBuilder(
-        listenable: notifState,
-        builder: (_, __) => GestureDetector(
-          onTap: () => _showNotifPanel(context),
-          child: Stack(children: [
-            Container(width: 32, height: 32,
-              decoration: const BoxDecoration(shape: BoxShape.circle,
-                  color: Color.fromRGBO(255,255,255,0.15)),
-              child: const Icon(Icons.notifications_outlined, color: Colors.white, size: 18)),
-            if (notifState.transaksi || notifState.anggaran)
-              Positioned(right: 0, top: 0,
-                child: Container(width: 8, height: 8,
-                  decoration: const BoxDecoration(
-                      color: Color(0xFFF87171), shape: BoxShape.circle))),
-          ]),
-        ),
-      ),
     ]),
   );
-
-  void _showNotifPanel(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (_) => Container(
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 40, height: 4,
-            decoration: BoxDecoration(color: AppColors.border,
-                borderRadius: BorderRadius.circular(4))),
-          const SizedBox(height: 16),
-          Text('Status Notifikasi', style: TextStyle(fontSize: 16,
-              fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
-          const SizedBox(height: 16),
-          _notifRow(context, '🔔', 'Notifikasi Transaksi',
-              notifState.transaksi ? 'Aktif — diberi tahu saat transaksi dicatat.' : 'Nonaktif'),
-          const SizedBox(height: 10),
-          _notifRow(context, '💼', 'Peringatan Anggaran',
-              notifState.anggaran ? 'Aktif — peringatan muncul saat anggaran hampir habis.' : 'Nonaktif'),
-          const SizedBox(height: 10),
-          _notifRow(context, '💡', 'Tips Keuangan',
-              notifState.tips ? 'Aktif — tips muncul di beranda setiap hari.' : 'Nonaktif'),
-          const SizedBox(height: 16),
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(context, MaterialPageRoute(builder: (_) => buildProfileScreen()));
-            },
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(color: AppColors.darkNavy,
-                  borderRadius: BorderRadius.circular(12)),
-              child: const Text('Atur Notifikasi di Profil →',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 13,
-                      fontWeight: FontWeight.w600)),
-            ),
-          ),
-        ]),
-      ),
-    );
-  }
-
-  Widget _notifRow(BuildContext context, String emoji, String title, String status) {
-    final isActive = status.startsWith('Aktif');
-    return Row(children: [
-      Text(emoji, style: const TextStyle(fontSize: 18)),
-      const SizedBox(width: 10),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: TextStyle(fontSize: 13,
-            fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
-        Text(status, style: TextStyle(fontSize: 11,
-            color: isActive ? const Color(0xFF4ADE80) : AppColors.textHint)),
-      ])),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: isActive
-              ? const Color(0xFF4ADE80).withOpacity(0.12)
-              : AppColors.border.withOpacity(0.3),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(isActive ? 'ON' : 'OFF',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700,
-                color: isActive ? const Color(0xFF4ADE80) : AppColors.textHint)),
-      ),
-    ]);
-  }
 }
 
 class _ActionBtn extends StatelessWidget {
@@ -631,12 +516,12 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
     if (!mounted) return;
     Navigator.pop(context);
 
-    if (notifState.transaksi) {
+    if (profileModel.notifState.transaksi) {
       final label = _type == TransactionType.income ? 'Pemasukan' : 'Pengeluaran';
       showSnack(context, '✅ $label ${formatRupiah(amt)} berhasil dicatat!');
     }
 
-    if (_type == TransactionType.expense && notifState.anggaran) {
+    if (_type == TransactionType.expense && profileModel.notifState.anggaran) {
       final catId  = _selectedCat!.id;
       final budget = budgetState.budgets.where((b) => b.category.id == catId).firstOrNull;
       if (budget != null) {

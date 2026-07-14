@@ -7,8 +7,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'main.dart'
-    show TransactionType, TransactionCategory, appState, kExpenseCategories;
+import 'package:flutter_application_1/models/app_models.dart'
+  show TransactionType, TransactionCategory, kExpenseCategories;
+import 'package:flutter_application_1/app_state.dart' show appState;
 
 // ════════════════════════════════════════════════════════
 // WARNA

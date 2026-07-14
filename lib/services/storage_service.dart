@@ -1,13 +1,13 @@
 // lib/storage_service.dart
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'main.dart'
-    show
-        Transaction,
-        TransactionType,
-        TransactionCategory,
-        kIncomeCategories,
-        kExpenseCategories;
+import 'package:flutter_application_1/models/app_models.dart'
+  show
+    Transaction,
+    TransactionType,
+    TransactionCategory,
+    kIncomeCategories,
+    kExpenseCategories;
 
 class StorageService {
   static const _txKey = 'transactions'; // ← key ASLI, jangan diganti

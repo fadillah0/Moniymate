@@ -1,12 +1,7 @@
 // lib/budget_widgets.dart
-//
-// Berisi semua komponen UI halaman Anggaran:
-// BudgetHeader, BudgetList, BudgetCard, AddButton, ClearAllButton, AddBudgetSheet.
-// Logic data ada di budget_model.dart, widget perakit ada di budget_screen.dart.
-
 import 'package:flutter/material.dart';
-import 'budget_model.dart';
-import 'main.dart' show TransactionCategory, kExpenseCategories;
+import 'package:flutter_application_1/models/budget_model.dart';
+import 'package:flutter_application_1/models/app_models.dart' show TransactionCategory, kExpenseCategories;
 
 // ════════════════════════════════════════════════════════
 // HEADER
@@ -34,34 +29,6 @@ class BudgetHeader extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Manajemen',
-                style: TextStyle(
-                    color: Colors.white.withOpacity(0.5), fontSize: 11)),
-            const Text('Anggaran 📊',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700)),
-          ]),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-            decoration: BoxDecoration(
-              color: kBlueAccent.withOpacity(0.18),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                  color: kBlueAccent.withOpacity(0.35), width: 0.5),
-            ),
-            child: const Text('Pantau Anggaran 🎯',
-                style: TextStyle(
-                    color: kBlueAccent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600)),
-          ),
-        ]),
-        const SizedBox(height: 16),
         const Text('TOTAL ANGGARAN BULAN INI',
             style: TextStyle(
                 color: Color(0xFF8888AA),

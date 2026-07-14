@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'shared.dart';
-import 'budget_screen.dart' show BudgetScreen;
-import 'main.dart' show appState, TransactionType, Transaction, kExpenseCategories;
-import 'profile_screen.dart' show buildProfileScreen;
-part 'statistics_widgets.dart';
-part 'statistics_models.dart';
+import 'package:flutter_application_1/shared/shared.dart';
+import 'package:flutter_application_1/screens/budget_screen.dart' show BudgetScreen;
+import 'package:flutter_application_1/app_state.dart' show appState;
+import 'package:flutter_application_1/models/app_models.dart' show TransactionType, Transaction, kExpenseCategories;
+import 'package:flutter_application_1/screens/profile_screen.dart' show buildProfileScreen;
+part 'package:flutter_application_1/widgets/statistics_widgets.dart';
+part 'package:flutter_application_1/models/statistics_models.dart';
 
 // ─── Statistics Screen ────────────────────────────────────────────────────────
 class StatisticsScreen extends StatefulWidget {

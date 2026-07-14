@@ -1,4 +1,4 @@
-part of 'statistics_screen.dart';
+part of 'package:flutter_application_1/screens/statistics_screen.dart';
 
 // ─── Period Enum ─────────────────────────────────────────────────────────────
 enum StatPeriod { week, month, threeMonth, year }

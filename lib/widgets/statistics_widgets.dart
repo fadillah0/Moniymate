@@ -1,4 +1,4 @@
-part of 'statistics_screen.dart';
+part of 'package:flutter_application_1/screens/statistics_screen.dart';
 
 // ─── Summary Card ─────────────────────────────────────────────────────────────
 class _SummCard extends StatelessWidget {
